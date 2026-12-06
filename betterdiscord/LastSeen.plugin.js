@@ -3,7 +3,7 @@
  * @author cancercocaine
  * @authorId 1425095870399123662
  * @description Muestra la última vez que viste conectado a alguien. Haz clic derecho en un usuario para verlo. Solo registra mientras Discord está abierto.
- * @version 1.0.1
+ * @version 1.0.2
  * @source https://github.com/ccrccne/vencord-lastseen
  */
 
@@ -27,6 +27,22 @@ function ago(t) {
     return `hace ${Math.floor(h / 24)} d`;
 }
 
+// Busca el dispatcher de Discord (el que avisa de los eventos). Discord le cambia el nombre seguido,
+// así que se prueba en los stores y luego en todos los módulos, mirando que tenga subscribe y dispatch.
+function findDispatcher(Webpack, ...stores) {
+    const ok = d => !!d && typeof d.subscribe === "function" && typeof d.dispatch === "function" && typeof d.unsubscribe === "function";
+    for (const store of stores) {
+        if (!store) continue;
+        if (ok(store._dispatcher)) return store._dispatcher;
+        for (const key of Object.keys(store)) {
+            try { if (ok(store[key])) return store[key]; } catch { }
+        }
+    }
+    const found = Webpack.getModule(ok, { searchExports: true }) ?? Webpack.getModule(ok);
+    if (!found) throw new Error("No se encontró el dispatcher de Discord.");
+    return found;
+}
+
 module.exports = class LastSeen {
     constructor(meta) {
         this.api = new BdApi(meta.name);
@@ -39,9 +55,7 @@ module.exports = class LastSeen {
         const { Data, Webpack, ContextMenu } = this.api;
         this.seen = Data.load(STORE_KEY) ?? {};
         this.presenceStore = Webpack.getStore("PresenceStore");
-        // Discord cambió cómo exporta el dispatcher: se toma del store y, si no, se busca también dentro de los exports.
-        this.dispatcher = this.presenceStore?._dispatcher
-            ?? Webpack.getByKeys("dispatch", "subscribe", "unsubscribe", { searchExports: true });
+        this.dispatcher = findDispatcher(Webpack, this.presenceStore);
         this.dispatcher.subscribe("PRESENCE_UPDATES", this.onPresence);
 
         this.unpatchMenu = ContextMenu.patch("user-context", (res, props) => {
