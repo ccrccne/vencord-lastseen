@@ -3,7 +3,7 @@
  * @author cancercocaine
  * @authorId 1425095870399123662
  * @description Muestra la última vez que viste conectado a alguien. Haz clic derecho en un usuario para verlo. Solo registra mientras Discord está abierto.
- * @version 1.0.0
+ * @version 1.0.1
  * @source https://github.com/ccrccne/vencord-lastseen
  */
 
@@ -39,7 +39,9 @@ module.exports = class LastSeen {
         const { Data, Webpack, ContextMenu } = this.api;
         this.seen = Data.load(STORE_KEY) ?? {};
         this.presenceStore = Webpack.getStore("PresenceStore");
-        this.dispatcher = Webpack.getByKeys("dispatch", "subscribe", "unsubscribe");
+        // Discord cambió cómo exporta el dispatcher: se toma del store y, si no, se busca también dentro de los exports.
+        this.dispatcher = this.presenceStore?._dispatcher
+            ?? Webpack.getByKeys("dispatch", "subscribe", "unsubscribe", { searchExports: true });
         this.dispatcher.subscribe("PRESENCE_UPDATES", this.onPresence);
 
         this.unpatchMenu = ContextMenu.patch("user-context", (res, props) => {
