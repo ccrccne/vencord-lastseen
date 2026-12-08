@@ -6,6 +6,10 @@ Cada vez que alguien se desconecta, el plugin se guarda la hora. Desde ahí, al 
 
 Sirve para **Vencord** y para **BetterDiscord** ([ver más abajo](#versión-para-betterdiscord)).
 
+![Mika se desconecta y aparece «hace un momento» al lado de su nombre](images/lastseen.gif)
+
+<sub>Demostración con nombres y fotos inventados.</sub>
+
 ![Chat y lista de miembros mostrando hace cuánto se desconectó cada persona](images/lastseen.png)
 
 <sub>Demostración con nombres y fotos inventados.</sub>
